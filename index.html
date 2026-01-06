@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title> (Runge–Kutta) Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #028089a5;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #0795a8ae;
+      padding: 20px 25px;
+      border-radius: 6px;
+      box-shadow: 0 0 8px rgba(252, 96, 5, 0.8);
+    }
+
+    h1 {
+      font-size: 22px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      box-sizing: border-box;
+      border-radius: 4px;
+      border: 1px solid #6b0a48;
+      font-size: 14px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      font-size: 14px;
+      border: none;
+      border-radius: 4px;
+      background: #09f062;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0077b3be;
+    }
+
+    .result, .steps {
+      margin-top: 15px;
+      padding: 10px;
+      background: #0ba0b7;
+      border-radius: 4px;
+      border: 1px solid #16b9c8c0;
+      font-family: Consolas, "Courier New", monospace;
+      white-space: pre-wrap;
+    }
+
+    .note {
+      font-size: 13px;
+      color: #09cadcb3;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Runge–Kutta Methoed Calculator</h1>
+
+  <label for="func">f(x, y) =</label>
+  <input id="func" type="text" value="x + y">
+  <div class="note">
+    Use  syntax, e.g. <code>x + y</code>, <code>y - x*x</code>, <code>Math.sin(x) - y</code>.
+  </div>
+
+  <label for="x0">Initial x₀:</label>
+  <input id="x0" type="number" value="0" step="any">
+
+  <label for="y0">Initial y₀:</label>
+  <input id="y0" type="number" value="1" step="any">
+
+  <label for="h">Step size h:</label>
+  <input id="h" type="number" value="0.1" step="any">
+
+  <button onclick="runRK4()">Solve The Equation</button>
+
+  <div class="result" id="result"></div>
+  <div class="steps" id="steps"></div>
+</div>
+
+<script>
+  // Runge–Kutta 4th order for one step
+  function rk4Step(f, x0, y0, h) {
+    const k1 = h * f(x0, y0);
+    const k2 = h * f(x0 + h / 2, y0 + k1 / 2);
+    const k3 = h * f(x0 + h / 2, y0 + k2 / 2);
+    const k4 = h * f(x0 + h,     y0 + k3);
+
+    const y1 = y0 + (k1 + 2 * k2 + 2 * k3 + k4) / 6;
+    const x1 = x0 + h;
+
+    return { x1, y1, k1, k2, k3, k4 };
+  }
+
+  function runRK4() {
+    const funcStr = document.getElementById('func').value;
+    const x0 = parseFloat(document.getElementById('x0').value);
+    const y0 = parseFloat(document.getElementById('y0').value);
+    const h  = parseFloat(document.getElementById('h').value);
+
+    const resultDiv = document.getElementById('result');
+    const stepsDiv  = document.getElementById('steps');
+
+    // Basic input validation
+    if (isNaN(x0) || isNaN(y0) || isNaN(h)) {
+      resultDiv.textContent = "Please enter valid numeric values for x₀, y₀ and h.";
+      stepsDiv.textContent  = "";
+      return;
+    }
+
+    let f;
+    try {
+      // Create function f(x, y) from user input
+      f = new Function("x", "y", "return " + funcStr + ";");
+      // Test once to catch syntax errors
+      f(x0, y0);
+    } catch (e) {
+      resultDiv.textContent = "Error in function f(x, y). Check your expression.";
+      stepsDiv.textContent  = "";
+      return;
+    }
+
+    const { x1, y1, k1, k2, k3, k4 } = rk4Step(f, x0, y0, h);
+
+    resultDiv.textContent =
+      "Next point (x₁, y₁):\n" +
+      "x₁ = " + x1 + "\n" +
+      "y₁ ≈ " + y1;
+
+    stepsDiv.textContent =
+      "Intermediate values:\n" +
+      "k₁ = " + k1 + "\n" +
+      "k₂ = " + k2 + "\n" +
+      "k₃ = " + k3 + "\n" +
+      "k₄ = " + k4;
+  }
+</script>
+</body>
+</html>
